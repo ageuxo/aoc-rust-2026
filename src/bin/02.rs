@@ -1,6 +1,4 @@
-use std::{collections::HashMap};
-
-use advent_of_code::{Tape, count_char_occurrences, table_print};
+use std::{str::Chars};
 
 
 advent_of_code::solution!(2);
@@ -28,77 +26,46 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    return Some(distance_increase(count_char_occurrences(input.chars())));
+    let counts = count(input.chars());
+    let max = maximise_dist(counts);
+
+    return Some(traverse(&max));
 }
 
-// attempt 1
-fn distance_increase(mut counts: HashMap<char, i32>) -> u64 {
-    table_print(&counts);
+fn count(chars: Chars) -> [usize; 6] {
+    let mut arr = [0; 6];
+    let tape: Vec<char> = "roygbv".chars().collect();
 
-    let mut tape = Tape::new("roygbv".to_string());
-
-    let mut path_length = 0;
-    while counts.len() > 0 {
-        let tape_pos = tape.read();
-        let entry = counts.remove(tape_pos).unwrap_or(0);
-        println!("Tape pos {}, count {}", tape_pos, entry);
-        // if there are waypoints
-        if entry > 0 {
-            let mut next;
-            for _i in 0..tape.len() {
-                next = tape.peek_prev().clone();
-                let next_entry = *counts.get(&next).unwrap_or(&0);
-                if next_entry > 0 {
-                    path_length += tape.dist(&next);
-                    break;
+    chars
+        .for_each(|e|
+            {
+                let mut iter = tape.iter();
+                let pos = iter.position(|c| c == &e);
+                if pos.is_some() {
+                    arr[pos.unwrap()] += 1;
                 }
             }
-            println!("Looping {}", entry - 1);
-            path_length += (entry - 1) as usize * tape.len();
-        }
-        tape.prev();
-        println!("path length now {}", path_length);
-    }
 
-    return path_length as u64;
+        );
+
+    println!("Counts {:?}", arr);
+    return arr;
 }
 
-// attempt 2
-fn max_distance(mut counts: HashMap<char, i32>) -> u64 {
-    table_print(&counts);
+fn maximise_dist(counts: [usize; 6]) -> String {
+    let tape = "roygbv".chars().collect::<Vec<char>>();
+    let mut result = String::new();
 
-    let mut tape = Tape::new("roygbv".to_string());
-
-    let mut path_length = 0;
-
-    let start = counts.entry(*tape.read());
-    start.and_modify(|e| *e -= 1);
-    let prev = tape.peek_prev();
-    path_length += tape.dist(prev);
-
-
-    while counts.len() > 0 {
-
-        let tape_pos = tape.read();
-        let entry = counts.remove(tape_pos).unwrap_or(0);
-        println!("Tape pos {}, count {}", tape_pos, entry);
-
-        let repeat_dist = tape.len() * entry as usize;
-        path_length += repeat_dist;
-        println!("Repeat {} dist {}", entry, repeat_dist);
-
-        let prev = tape.peek_prev();
-        counts.entry(*prev).and_modify(|e| *e-=1);
-        let dist = tape.dist(prev);
-
-        path_length += dist;
-
-        tape.prev();
-        println!("path length now {}", path_length);
-
-
+    for i in [0, 5, 4, 3, 2, 1] {
+        for _ in 0..counts[i] {
+            result.push(tape[i]);
+        }
     }
-    return path_length as u64;
+
+    println!("Result '{}'", result);
+    return result;
+
+
 }
 
 #[cfg(test)]
