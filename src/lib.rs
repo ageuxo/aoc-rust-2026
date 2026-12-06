@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fmt::Display, hash::Hash, str::{Chars}};
+use std::{collections::HashMap, fmt::Display, hash::Hash, str::Chars};
 
 pub mod template;
 
@@ -125,3 +125,12 @@ impl Tape {
         return self.data.len();
     }
 }
+
+pub fn mapify(input: &str) -> Vec<Vec<char>> {
+    let map = input.lines()
+        .map(|l| l.chars().collect::<Vec<char>>())
+        .collect::<Vec<Vec<char>>>();
+
+    return map;
+}
+
