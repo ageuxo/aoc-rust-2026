@@ -1,3 +1,5 @@
+use std::ops::Add;
+
 use itertools::Itertools;
 
 advent_of_code::solution!(4);
@@ -12,7 +14,11 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let mut long = String::new();
+    input.lines()
+        .for_each(|l| long.push_str(l));
+    let min = minimal_instruction(&long);
+    return min.map(|v| v.len() as u64)
 }
 
 fn minimal_instruction(code: &str) -> Option<&str> {
@@ -112,13 +118,13 @@ mod tests {
 
     #[test]
     fn test_part_one() {
-        let result = part_one(&advent_of_code::template::read_file("examples", DAY));
+        let result = part_one(&advent_of_code::template::read_file_part("examples", DAY, 1));
         assert_eq!(result, Some(16 + 5));
     }
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        let result = part_two(&advent_of_code::template::read_file_part("examples", DAY, 2));
+        assert_eq!(result, Some(16));
     }
 }
