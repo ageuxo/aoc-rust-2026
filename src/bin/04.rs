@@ -23,12 +23,12 @@ fn minimal_instruction(code: &str) -> Option<&str> {
         let slice = split.unwrap().0;
         if chars.len() <= 2 {
             let single = chars[0];
-            if check_repeating(code, &single.to_string()) {
+            if match_looping(code, &single.to_string()) {
                 println!("Minimal of '{}' is '{}' = 1", code, single);
                 return Some("?");
             }
         }
-        if check_repeating(code, slice) {
+        if match_looping(code, slice) {
             println!("Minimal of '{}' is '{}' = {}", code, slice, slice.len());
             return Some(slice);
         }
@@ -42,11 +42,39 @@ fn check_repeating(code: &str, slice: &str) -> bool {
 
     let con = slice.repeat(code.len() / slice.len() + 1);
 
-    if matches(code, con.split_at(code.len()).0) {
+    if match_looping(code, con.split_at(code.len()).0) {
         return true;
     }
 
     return false;
+}
+
+fn match_looping(code: &str, slice: &str) -> bool {
+    let c_vec = code.chars().collect_vec();
+    let s_vec = slice.chars().collect_vec();
+    let mut lookup = Vec::new();
+    lookup.resize(slice.len(), '?');
+
+    let mut success = true;
+    for i in 0..code.len() {
+        let a = c_vec[i];
+        let s_idx = i % slice.len();
+        let mut b = s_vec[s_idx];
+        if b == '?' {
+            let get = lookup[s_idx];
+            if get == '?' {
+                lookup[s_idx] = a;
+            }
+            b = get;
+        }
+
+        if !wildcard_match(a, b) {
+            success = false;
+            break;
+        }
+    }
+
+    return success;
 }
 
 fn matches(a: &str, b: &str) -> bool {
