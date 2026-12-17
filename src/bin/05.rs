@@ -1,4 +1,4 @@
-use std::{collections::BTreeSet, fmt::format};
+use std::{collections::BTreeSet};
 
 use itertools::Itertools;
 
@@ -27,23 +27,22 @@ pub fn part_two(input: &str) -> Option<u64> {
 }
 
 fn all_combos(buttons: &Vec<Button>, values: &mut BTreeSet<u64>, start_value: u64) {
-    let mut val = start_value;
-    let mut log = Vec::new();
-    log.push(format!("At {}\n", val));
+    let val = start_value;
+    // let mut log = Vec::new();
+    // log.push(format!("At {}\n", val));
     for i in 0..buttons.len() {
         let result = buttons[i].execute(val);
-        log.push(format!("{:7}", result));
+        // log.push(format!("{:7}", result));
         if !(result > 9999) {
-            val = result;
             if values.insert(result) {
-                all_combos(buttons, values, val);
+                all_combos(buttons, values, result);
             }
         } else {
-            log.push("X".to_string());
+            // log.push("X".to_string());
         }
-        log.push(" | ".to_string());
+        // log.push(" | ".to_string());
     }
-    println!("{}", log.join(""))
+    // println!("{}", log.join(""))
 }
 
 fn up_to_three_instructions(buttons: Vec<Button>) -> Vec<(u64, Vec<Button>)> {
@@ -237,5 +236,23 @@ mod tests {
     fn test_part_two() {
         let result = part_two(&advent_of_code::template::read_file("examples", DAY));
         assert_eq!(result, Some(35332647));
+    }
+
+     #[test]
+    fn test() {
+        assert_eq!(808, Replace(1, 8).execute(101));
+        assert_eq!(8, Replace(0, 8).execute(0));
+        assert_eq!(9, Replace(0, 6).execute(9));
+        assert_eq!(173, Oct().execute(123));
+        assert_eq!(255, Oct().execute(173));
+        assert_eq!(13, Oct().execute(11));
+        assert_eq!(0, Oct().execute(0));
+        assert_eq!(2, Backspace().execute(26));
+        assert_eq!(0, Backspace().execute(2));
+        assert_eq!(0, Backspace().execute(0));
+        assert_eq!(3, Push(3).execute(0));
+        assert_eq!(34, Push(4).execute(3));
+        assert_eq!(16, Div(7).execute(118));
+        assert_eq!(2, Div(7).execute(16));
     }
 }
