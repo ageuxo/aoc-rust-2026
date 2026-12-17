@@ -1,3 +1,5 @@
+use std::{collections::BTreeSet, fmt::format};
+
 use itertools::Itertools;
 
 use crate::Button::{Backspace, Div, Mult, Oct, Push, Replace};
@@ -15,7 +17,33 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let buttons = parse_buttons(input);
+
+    let values = &mut BTreeSet::new();
+
+    all_combos(&buttons, values, 0);
+
+    return Some(values.iter().sum());
+}
+
+fn all_combos(buttons: &Vec<Button>, values: &mut BTreeSet<u64>, start_value: u64) {
+    let mut val = start_value;
+    let mut log = Vec::new();
+    log.push(format!("At {}\n", val));
+    for i in 0..buttons.len() {
+        let result = buttons[i].execute(val);
+        log.push(format!("{:7}", result));
+        if !(result > 9999) {
+            val = result;
+            if values.insert(result) {
+                all_combos(buttons, values, val);
+            }
+        } else {
+            log.push("X".to_string());
+        }
+        log.push(" | ".to_string());
+    }
+    println!("{}", log.join(""))
 }
 
 fn up_to_three_instructions(buttons: Vec<Button>) -> Vec<(u64, Vec<Button>)> {
@@ -208,6 +236,6 @@ mod tests {
     #[test]
     fn test_part_two() {
         let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        assert_eq!(result, Some(35332647));
     }
 }
